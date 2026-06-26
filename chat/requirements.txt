@@ -1,0 +1,7 @@
+fastapi
+uvicorn
+pyjwt
+pymongo
+passlib[bcrypt]
+python-multipart
+websockets==11.0.3

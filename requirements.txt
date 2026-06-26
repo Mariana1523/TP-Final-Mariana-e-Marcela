@@ -1,0 +1,8 @@
+fastapi
+uvicorn
+pyjwt
+sqlalchemy
+pyodbc
+passlib[bcrypt]
+python-multipart
+websockets==11.0.3

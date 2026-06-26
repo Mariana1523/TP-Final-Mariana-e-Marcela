@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>NODE://distributed-chat</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700;800&family=Orbitron:wght@600;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="scanlines"></div>
+
+    <!-- ===== AUTH ===== -->
+    <div id="auth-box">
+      <div class="auth-glow"></div>
+      <div class="auth-tag">// secure node access</div>
+      <h3>DISTRIBUTED_CHAT</h3>
+      <div class="field">
+        <span class="field-key">user</span>
+        <input type="text" id="username" placeholder="enter handle" />
+      </div>
+      <div class="field">
+        <span class="field-key">pass</span>
+        <input type="password" id="password" placeholder="••••••••" />
+      </div>
+      <button onclick="login()">&gt; CONNECT</button>
+      <p id="auth-status"></p>
+    </div>
+
+    <!-- ===== APP ===== -->
+    <div class="app-container" id="chat-box" style="display: none">
+      <!-- top bar: identity + horizontal contact rail -->
+      <header class="topbar">
+        <div class="brand">
+          <span class="brand-mark">◈</span>
+          <span class="brand-name"
+            >DISTRIBUTED<span class="accent">_CHAT</span></span
+          >
+        </div>
+        <div class="node-id">
+          <span class="status-dot"></span>
+          NODE://<span id="current-user"></span>
+        </div>
+        <button class="refresh-btn" onclick="loadContacts()">↻ SYNC</button>
+      </header>
+
+      <!-- contacts as a horizontal scrolling rail -->
+      <nav class="contact-rail" id="contact-list"></nav>
+
+      <!-- main console -->
+      <main class="chat-area">
+        <div class="chat-header">
+          <span class="prompt">TARGET&gt;</span>
+          <input
+            type="text"
+            id="recipient"
+            placeholder="route to handle…"
+            onchange="loadHistory()"
+          />
+          <span class="conn-meta">[ encrypted channel ]</span>
+        </div>
+
+        <div id="chat-log">
+          <div class="empty-state">
+            <div class="empty-glyph">⌖</div>
+            <p>NO CHANNEL SELECTED</p>
+            <span>pick a node above or route to a handle</span>
+          </div>
+        </div>
+
+        <div class="message-input">
+          <span class="input-caret">▌</span>
+          <input
+            type="text"
+            id="message"
+            placeholder="transmit message…"
+            onkeypress="handleEnter(event)"
+          />
+          <button onclick="sendMessage()">SEND ▸</button>
+        </div>
+      </main>
+    </div>
+
+    <script src="script.js"></script>
+  </body>
+</html>
