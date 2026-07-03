@@ -20,15 +20,27 @@
       <div class="auth-glow"></div>
       <div class="auth-tag">// secure node access</div>
       <h3>DISTRIBUTED_CHAT</h3>
+
+      <div class="auth-tabs">
+        <button id="tab-login" class="auth-tab active" onclick="setAuthMode('login')">LOGIN</button>
+        <button id="tab-register" class="auth-tab" onclick="setAuthMode('register')">CREATE ACCOUNT</button>
+      </div>
+
       <div class="field">
         <span class="field-key">user</span>
-        <input type="text" id="username" placeholder="enter handle" />
+        <input type="text" id="username" placeholder="enter handle" autocomplete="username" />
       </div>
       <div class="field">
         <span class="field-key">pass</span>
-        <input type="password" id="password" placeholder="••••••••" />
+        <input type="password" id="password" placeholder="••••••••" autocomplete="current-password" onkeypress="handleAuthEnter(event)" />
       </div>
-      <button onclick="login()">&gt; CONNECT</button>
+      <div class="field" id="confirm-field" style="display:none">
+        <span class="field-key">conf</span>
+        <input type="password" id="password-confirm" placeholder="repeat password" autocomplete="new-password" onkeypress="handleAuthEnter(event)" />
+      </div>
+
+      <button id="auth-submit" onclick="submitAuth()">&gt; CONNECT</button>
+      <p id="auth-hint" class="auth-hint">handle: 3–32 chars · password: min 6 chars</p>
       <p id="auth-status"></p>
     </div>
 
@@ -56,13 +68,22 @@
       <main class="chat-area">
         <div class="chat-header">
           <span class="prompt">TARGET&gt;</span>
-          <input
-            type="text"
-            id="recipient"
-            placeholder="route to handle…"
-            onchange="loadHistory()"
-          />
+          <div class="recipient-wrap">
+            <input
+              type="text"
+              id="recipient"
+              placeholder="route to handle…"
+              autocomplete="off"
+              oninput="onRecipientInput()"
+              onfocus="openRecipientDropdown()"
+              onkeydown="onRecipientKeydown(event)"
+              onchange="loadHistory()"
+            />
+            <div id="recipient-dropdown" class="recipient-dropdown" style="display:none"></div>
+          </div>
           <span class="conn-meta">[ encrypted channel ]</span>
+          <button id="btn-add-member" class="group-btn" style="display:none" onclick="addMemberPrompt()">+ MEMBER</button>
+          <button id="btn-leave" class="group-btn danger" style="display:none" onclick="leaveCurrentGroup()">LEAVE</button>
         </div>
 
         <div id="chat-log">
@@ -84,6 +105,61 @@
           <button onclick="sendMessage()">SEND ▸</button>
         </div>
       </main>
+    </div>
+
+    <!-- ===== MODAL: CRIAR GRUPO ===== -->
+    <div id="group-modal" class="modal-overlay" style="display:none">
+      <div class="modal">
+        <div class="modal-head">
+          <span class="prompt">NEW_GROUP&gt;</span>
+          <button class="modal-close" onclick="closeGroupModal()">✕</button>
+        </div>
+
+        <div class="field">
+          <span class="field-key">name</span>
+          <input type="text" id="group-name" placeholder="group handle" />
+        </div>
+
+        <div class="members-head">
+          <span class="members-label">// members</span>
+          <label class="select-all">
+            <input type="checkbox" id="select-all-users" onchange="toggleAllUsers()" />
+            select all
+          </label>
+        </div>
+
+        <div id="user-picker" class="user-picker">
+          <div class="picker-empty">loading users…</div>
+        </div>
+
+        <button id="create-group-btn" onclick="confirmCreateGroup()">+ CREATE GROUP</button>
+        <p id="group-modal-status" class="modal-status"></p>
+      </div>
+    </div>
+
+    <!-- ===== MODAL: ADICIONAR MEMBROS ===== -->
+    <div id="addmember-modal" class="modal-overlay" style="display:none">
+      <div class="modal">
+        <div class="modal-head">
+          <span class="prompt">ADD_MEMBERS&gt;</span>
+          <button class="modal-close" onclick="closeAddMemberModal()">✕</button>
+        </div>
+
+        <div class="members-head">
+          <span class="members-label" id="addmember-group-label">// add to group</span>
+          <label class="select-all">
+            <input type="checkbox" id="addmember-select-all" onchange="toggleAllAddMembers()" />
+            select all
+          </label>
+        </div>
+
+        <div id="addmember-picker" class="user-picker">
+          <div class="picker-empty">loading users…</div>
+        </div>
+
+        <button id="addmember-btn" onclick="confirmAddMembers()">+ ADD SELECTED</button>
+        <p id="addmember-status" class="modal-status"></p>
+      </div>
     </div>
 
     <script src="script.js"></script>

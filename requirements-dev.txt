@@ -1,18 +1,16 @@
-uvicorn
+# Dependencies for running the full test suite (unit + integration + load + frontend)
 fastapi
+uvicorn
 sqlalchemy
 pymongo
-python-jose[cryptography]
-passlib[bcrypt]
-requests
-pytest
-httpx
 mongomock
-websockets
-asyncio
-pytest-asyncio
+passlib[bcrypt]==1.7.4
+bcrypt==4.0.1
 pyjwt
-bcrypt==3.2.2
 python-multipart
+requests
+httpx
+websockets==11.0.3
+pytest
+pytest-asyncio
 playwright
-aiohttp

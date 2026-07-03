@@ -5,9 +5,9 @@ services:
     image: mongo:latest
     container_name: chat_mongodb
     ports:
-      - "27017:27017" 
+      - "27017:27017"
     volumes:
-      - mongo_data:/data/db 
+      - mongo_data:/data/db
     networks:
       - chat-net
 
@@ -17,7 +17,9 @@ services:
     ports:
       - "8000:8000"
     volumes:
-      - ./users.db:/app/users.db
+      - auth_data:/app/data
+    environment:
+      - DATABASE_URL=sqlite:////app/data/users.db
     networks:
       - chat-net
 
@@ -49,11 +51,12 @@ services:
     container_name: test_runner
     working_dir: /project
     volumes:
-      - .:/project 
+      - .:/project
     command: tail -f /dev/null
     environment:
       - AUTH_URL=http://auth-service:8000
-      - CHAT_URL=ws://chat-service:8001
+      - CHAT_URL_HTTP=http://chat-service:8001
+      - CHAT_URL_WS=ws://chat-service:8001
       - MONGO_URL=mongodb://mongo-db:27017/chat_database
     depends_on:
       - auth-service
@@ -63,6 +66,7 @@ services:
 
 volumes:
   mongo_data:
+  auth_data:
 
 networks:
   chat-net:

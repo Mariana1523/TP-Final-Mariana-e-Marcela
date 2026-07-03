@@ -199,13 +199,14 @@ body {
 .app-container {
   position: absolute;
   inset: 0;
-  display: grid;
-  grid-template-rows: auto auto 1fr;
+  display: flex;
+  flex-direction: column;
   background: var(--panel);
 }
 
 /* ---- top identity bar ---- */
 .topbar {
+  flex: 0 0 auto;
   display: flex;
   align-items: center;
   gap: 18px;
@@ -289,9 +290,13 @@ body {
 
 /* ---- horizontal contact rail (was a sidebar) ---- */
 .contact-rail {
+  flex: 0 0 auto;
   display: flex;
+  align-items: center;
   gap: 10px;
   padding: 12px 20px;
+  min-height: 58px;
+  max-height: 58px;
   overflow-x: auto;
   overflow-y: hidden;
   white-space: nowrap;
@@ -309,10 +314,12 @@ body {
 /* contact-item kept for JS; restyled as a chip */
 .contact-item {
   flex: 0 0 auto;
+  align-self: center;
+  height: 34px;
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 9px 16px;
+  padding: 0 16px;
   background: var(--panel-2);
   border: 1px solid var(--line);
   border-radius: 999px;
@@ -345,11 +352,78 @@ body {
   color: var(--cyan);
 }
 
+/* online presence dot */
+.contact-item.online::before {
+  color: var(--lime);
+  text-shadow: 0 0 8px var(--lime);
+}
+
+/* group chips */
+.contact-item.is-group {
+  color: var(--magenta);
+  border-color: rgba(255, 43, 208, 0.35);
+}
+.contact-item.is-group::before {
+  content: "▦";
+  color: var(--magenta);
+}
+.contact-item.is-group.active {
+  background: var(--mag-dim);
+  border-color: var(--magenta);
+  box-shadow: 0 0 16px rgba(255, 43, 208, 0.25);
+}
+
+/* "+ GROUP" new-group button in the rail */
+.contact-item.new-group {
+  color: var(--lime);
+  border-color: rgba(182, 255, 60, 0.4);
+  border-style: dashed;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+.contact-item.new-group::before {
+  content: "";
+  display: none;
+}
+.contact-item.new-group:hover {
+  background: rgba(182, 255, 60, 0.08);
+  color: var(--lime);
+}
+
+/* group management buttons in chat header */
+.group-btn {
+  background: transparent;
+  color: var(--magenta);
+  border: 1px solid rgba(255, 43, 208, 0.35);
+  border-radius: 3px;
+  padding: 7px 12px;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s, color 0.15s;
+}
+.group-btn:hover {
+  border-color: var(--magenta);
+  background: var(--mag-dim);
+}
+.group-btn.danger {
+  color: #ff6b6b;
+  border-color: rgba(255, 107, 107, 0.35);
+}
+.group-btn.danger:hover {
+  border-color: #ff6b6b;
+  background: rgba(255, 107, 107, 0.12);
+}
+
 /* ---- console / chat ---- */
 .chat-area {
+  flex: 1 1 0;
   display: flex;
   flex-direction: column;
   min-height: 0;
+  overflow: hidden;
   background:
     linear-gradient(var(--grid) 1px, transparent 1px) 0 0 / 100% 28px,
     var(--void);
@@ -370,9 +444,13 @@ body {
   font-size: 13px;
   letter-spacing: 0.06em;
 }
-.chat-header input {
+.recipient-wrap {
+  position: relative;
   flex: 1;
   max-width: 340px;
+}
+.chat-header input {
+  width: 100%;
   background: var(--void);
   border: 1px solid var(--line);
   border-radius: 3px;
@@ -400,8 +478,10 @@ body {
 }
 
 #chat-log {
-  flex: 1;
+  flex: 1 1 0;
+  min-height: 0;
   overflow-y: auto;
+  overflow-x: hidden;
   padding: 24px 26px;
   display: flex;
   flex-direction: column;
@@ -501,6 +581,7 @@ body {
 
 /* ===================== MESSAGE BUBBLES ===================== */
 .msg {
+  flex: 0 0 auto;
   max-width: 62%;
   padding: 10px 14px;
   margin: 6px 0;
@@ -508,6 +589,7 @@ body {
   line-height: 1.5;
   border-radius: 4px;
   word-wrap: break-word;
+  overflow-wrap: anywhere;
   position: relative;
 }
 .received {
@@ -554,4 +636,212 @@ body {
   .chat-header input {
     max-width: none;
   }
+}
+
+/* auth mode tabs: LOGIN / CREATE ACCOUNT */
+.auth-tabs {
+  display: flex;
+  gap: 6px;
+  margin: 4px 0 16px;
+}
+#auth-box .auth-tab {
+  width: 50%;
+  margin: 0;
+  padding: 9px;
+  background: transparent;
+  color: var(--ink-soft);
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  box-shadow: none;
+  transition: all 0.15s;
+}
+#auth-box .auth-tab:hover {
+  color: var(--ink);
+  box-shadow: none;
+  filter: none;
+}
+#auth-box .auth-tab.active {
+  background: rgba(0, 240, 255, 0.1);
+  color: var(--cyan);
+  border-color: rgba(0, 240, 255, 0.5);
+}
+.auth-hint {
+  margin: 10px 0 0;
+  font-size: 11px;
+  color: var(--ink-dim);
+  letter-spacing: 0.03em;
+}
+
+/* ===================== MODAL: CRIAR GRUPO ===================== */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(3, 5, 10, 0.78);
+  backdrop-filter: blur(3px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+}
+.modal {
+  width: min(420px, 92vw);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 20px;
+  box-shadow: 0 0 60px rgba(0, 240, 255, 0.18);
+}
+.modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+.modal-head .prompt {
+  color: var(--cyan);
+  font-weight: 800;
+  letter-spacing: 0.06em;
+}
+.modal-close {
+  background: transparent;
+  border: 1px solid var(--line);
+  color: var(--ink-soft);
+  border-radius: 3px;
+  cursor: pointer;
+  padding: 4px 9px;
+  font-family: inherit;
+}
+.modal-close:hover {
+  color: var(--magenta);
+  border-color: rgba(255, 43, 208, 0.5);
+}
+.members-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 16px 0 8px;
+}
+.members-label {
+  color: var(--ink-soft);
+  font-size: 12px;
+  letter-spacing: 0.05em;
+}
+.select-all {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--lime);
+  cursor: pointer;
+}
+.user-picker {
+  max-height: 240px;
+  overflow-y: auto;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--void);
+}
+.user-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--line);
+  cursor: pointer;
+  color: var(--ink);
+  font-size: 13px;
+}
+.user-row:last-child { border-bottom: none; }
+.user-row:hover { background: var(--cyan-dim); }
+.user-check { accent-color: var(--cyan); cursor: pointer; }
+.picker-empty {
+  padding: 16px;
+  color: var(--ink-dim);
+  font-size: 12px;
+  text-align: center;
+}
+#create-group-btn,
+#addmember-btn {
+  width: 100%;
+  margin-top: 16px;
+  padding: 12px;
+  background: var(--cyan);
+  color: var(--void);
+  border: none;
+  border-radius: 3px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  box-shadow: 0 0 20px rgba(0, 240, 255, 0.3);
+}
+#create-group-btn:hover,
+#addmember-btn:hover { filter: brightness(1.12); }
+.modal-status {
+  margin: 12px 0 0;
+  min-height: 14px;
+  font-size: 12px;
+  color: var(--magenta);
+  letter-spacing: 0.03em;
+}
+
+/* ===================== AUTOCOMPLETE: TARGET ===================== */
+.recipient-dropdown {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  max-height: 240px;
+  overflow-y: auto;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.6), 0 0 18px rgba(0, 240, 255, 0.12);
+  z-index: 60;
+}
+.recipient-dropdown::-webkit-scrollbar {
+  width: 8px;
+}
+.recipient-dropdown::-webkit-scrollbar-thumb {
+  background: var(--line);
+  border-radius: 4px;
+}
+.rec-item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 12px;
+  cursor: pointer;
+  color: var(--ink);
+  font-size: 13px;
+  border-bottom: 1px solid var(--line);
+}
+.rec-item:last-child {
+  border-bottom: none;
+}
+.rec-item:hover,
+.rec-item.highlight {
+  background: var(--cyan-dim);
+  color: var(--cyan);
+}
+.rec-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--ink-dim);
+  flex-shrink: 0;
+}
+.rec-dot.online {
+  background: var(--lime);
+  box-shadow: 0 0 6px var(--lime);
+}
+.rec-empty {
+  padding: 14px;
+  text-align: center;
+  color: var(--ink-dim);
+  font-size: 12px;
 }

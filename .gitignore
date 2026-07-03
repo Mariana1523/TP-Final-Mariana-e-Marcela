@@ -1,1 +1,11 @@
 /venv
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Local SQLite auth database — must NOT be versioned (created at runtime)
+users.db
+
+# Test artifacts
+.coverage
+htmlcov/

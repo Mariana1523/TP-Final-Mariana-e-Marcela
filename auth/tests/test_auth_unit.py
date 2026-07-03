@@ -42,7 +42,9 @@ def test_register_user(client):
         json={"username": "testuser", "password": "securepassword"}
     )
     assert response.status_code == 201
-    assert response.json() == {"message": "User created successfully"}
+    body = response.json()
+    assert body["message"] == "User created successfully"
+    assert body["username"] == "testuser"
 
 def test_login_success(client):
     # Loga com o usuário criado
@@ -71,3 +73,45 @@ def test_login_non_existent_user(client):
         json={"username": "ghost", "password": "123"}
     )
     assert response.status_code == 401
+
+def test_register_rejects_short_username(client):
+    # Handle com menos de 3 caracteres deve ser rejeitado (422 de validação).
+    response = client.post(
+        "/register",
+        json={"username": "ab", "password": "securepassword"}
+    )
+    assert response.status_code == 422
+
+
+def test_register_rejects_short_password(client):
+    # Senha com menos de 6 caracteres deve ser rejeitada.
+    response = client.post(
+        "/register",
+        json={"username": "validuser", "password": "123"}
+    )
+    assert response.status_code == 422
+
+
+def test_register_rejects_invalid_chars(client):
+    # Caracteres inválidos no handle devem ser rejeitados.
+    response = client.post(
+        "/register",
+        json={"username": "bad user!", "password": "securepassword"}
+    )
+    assert response.status_code == 422
+
+
+def test_list_users_requires_token(client):
+    # Sem token deve falhar (Query obrigatório -> 422).
+    response = client.get("/users")
+    assert response.status_code == 422
+
+
+def test_list_users_returns_registered(client):
+    # Com um token válido, deve listar usuários cadastrados.
+    login = client.post("/login", json={"username": "testuser", "password": "securepassword"})
+    token = login.json()["access_token"]
+    response = client.get("/users", params={"token": token})
+    assert response.status_code == 200
+    usernames = [u["username"] for u in response.json()]
+    assert "testuser" in usernames

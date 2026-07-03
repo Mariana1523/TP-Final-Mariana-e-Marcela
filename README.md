@@ -1,15 +1,24 @@
 # Sistema de Chat Distribuído
 
-Aplicação de chat em tempo real com arquitetura de microsserviços. Os usuários se
-registram e fazem login através de um serviço de autenticação e, em seguida, trocam
-mensagens diretas via WebSockets, com o histórico salvo no banco de dados.
+Aplicação de chat em tempo real com arquitetura de microsserviços. Os usuários
+criam uma conta e fazem login através de um serviço de autenticação e, em seguida,
+trocam mensagens diretas (1-para-1) **e em grupo** via WebSockets, com o histórico
+salvo no banco de dados.
+
+## Funcionalidades
+
+- Registro e login com JWT
+- Mensagens diretas em tempo real (WebSocket) com histórico persistente
+- **Chats em grupo**: criar grupo, adicionar/remover membros, sair do grupo e
+  histórico por grupo
+- Indicador de presença (online/offline) dos contatos
 
 ## Serviços
 
 - **auth-service** (porta 8000) — registro, login e JWT
-- **chat-service** (porta 8001) — mensagens em tempo real e histórico
+- **chat-service** (porta 8001) — mensagens diretas e de grupo + histórico
 - **frontend** (porta 8080) — interface web
-- **mongo-db** (porta 27017) — armazenamento das mensagens
+- **mongo-db** (porta 27017) — armazenamento das mensagens e grupos
 
 ## Pré-requisitos
 
@@ -25,6 +34,28 @@ docker-compose up --build
 Depois acesse http://localhost:8080
 
 Para parar: `docker-compose down`
+
+## Criar conta e entrar
+
+Na tela inicial há duas abas: **LOGIN** e **CREATE ACCOUNT**.
+
+- **CREATE ACCOUNT**: informe um handle (3–32 caracteres, apenas letras, números,
+  `.`, `_` e `-`), uma senha (mínimo 6 caracteres) e confirme a senha. A conta é
+  criada e você entra automaticamente.
+- **LOGIN**: entra com uma conta já existente.
+
+> Diferente da versão anterior, o botão de entrar **não cria mais contas
+> silenciosamente** a partir de um handle digitado errado — o cadastro agora é
+> explícito e validado tanto no cliente quanto no servidor.
+
+## Usar grupos
+
+1. No painel de contatos, clique em **+ GROUP**. Abre um modal onde você informa o
+   nome do grupo e **seleciona os membros a partir da lista de todos os usuários
+   cadastrados no banco** (com opção "select all"). Não é mais preciso digitar os
+   handles manualmente.
+2. Com um grupo aberto, use **+ MEMBER** para adicionar usuários (apenas o dono) e
+   **LEAVE** para sair. Se o dono sair, o grupo é removido.
 
 ## Executar os testes de backend
 

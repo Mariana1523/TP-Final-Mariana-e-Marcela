@@ -2,6 +2,7 @@ fastapi
 uvicorn
 pyjwt
 pymongo
-passlib[bcrypt]
+passlib[bcrypt]==1.7.4
+bcrypt==4.0.1
 python-multipart
 websockets==11.0.3

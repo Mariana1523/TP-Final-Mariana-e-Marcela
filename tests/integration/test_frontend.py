@@ -6,7 +6,7 @@ FRONTEND_URL = "http://localhost:8080"
 
 def test_frontend_login_flow(page: Page):
     """
-    Testa se a página carrega, se o login libera a tela de chat
+    Testa se a página carrega, se a criação de conta libera a tela de chat
     e se os elementos visuais aparecem.
     """
     page.goto(FRONTEND_URL)
@@ -14,11 +14,14 @@ def test_frontend_login_flow(page: Page):
     # Título real da aba
     expect(page).to_have_title("NODE://distributed-chat")
 
-    page.fill("#username", "mariana_front")
+    # Novo fluxo: criar conta explicitamente (handle único por execução)
+    import uuid
+    handle = f"mariana_front_{uuid.uuid4().hex[:8]}"
+    page.click("button:has-text('CREATE ACCOUNT')")  # alterna para o modo de cadastro
+    page.fill("#username", handle)
     page.fill("#password", "123456")
-
-    # Botão de login real: "> CONNECT"
-    page.click("button:has-text('CONNECT')")
+    page.fill("#password-confirm", "123456")
+    page.click("#auth-submit")
 
     # A tela de chat deve ficar visível (perde o display:none)
     chat_box = page.locator("#chat-box")
@@ -26,15 +29,20 @@ def test_frontend_login_flow(page: Page):
 
     # O handle do usuário deve aparecer no topo (NODE://<current-user>)
     current_user_span = page.locator("#current-user")
-    expect(current_user_span).to_have_text("mariana_front")
+    expect(current_user_span).to_have_text(handle)
 
 
 def test_frontend_send_message(page: Page):
-    # Setup: logar primeiro
+    import uuid
+    handle = f"mariana_sender_{uuid.uuid4().hex[:8]}"
+
+    # Setup: criar conta e entrar
     page.goto(FRONTEND_URL)
-    page.fill("#username", "mariana_sender")
-    page.fill("#password", "123")
-    page.click("button:has-text('CONNECT')")
+    page.click("button:has-text('CREATE ACCOUNT')")
+    page.fill("#username", handle)
+    page.fill("#password", "123456")
+    page.fill("#password-confirm", "123456")
+    page.click("#auth-submit")
     page.locator("#chat-box").wait_for(state="visible")
 
     # 1. Definir destinatária (dispara loadHistory no onchange)
